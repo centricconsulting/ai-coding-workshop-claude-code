@@ -33,7 +33,7 @@ Claude Code's permissions model is a safety boundary between "Claude Code can su
 
 ### A.1 Permission Modes
 
-A **permission mode** sets the overall level of autonomy for a session. Press **`Shift+Tab`** to cycle modes; the current mode is shown below the prompt.
+A **permission mode** sets the overall level of autonomy for a session. Press **`Shift+Tab`** to cycle `auto → manual → acceptEdits → plan`; the current mode is shown below the prompt. `dontAsk` and `bypassPermissions` aren't in the cycle (see below).
 
 | Mode | What runs without asking | Typical use |
 |---|---|---|
@@ -44,7 +44,7 @@ A **permission mode** sets the overall level of autonomy for a session. Press **
 | `dontAsk` | Only pre-approved tools; anything that would prompt is **denied** | Locked-down CI and scripts (Lab 13) |
 | `bypassPermissions` | Everything (except a few protected actions) | Isolated containers/VMs only |
 
-You can also start in a specific mode with `claude --permission-mode plan`, or set a starting mode in settings with `"permissions": { "defaultMode": "acceptEdits" }`.
+You can also start in any mode, including `dontAsk` and `bypassPermissions`, with `claude --permission-mode plan` (for example), or set a starting mode in settings with `"permissions": { "defaultMode": "acceptEdits" }`.
 
 > **Note**: On current Claude Code versions, **auto** is the built-in starting mode for interactive sessions. To *see* the permission rules in this lab take effect, run this lab in **Manual** mode:
 >

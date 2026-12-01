@@ -58,7 +58,7 @@ section { font-size: 22px; }
 | `dontAsk` | Only pre-approved tools; rest denied | CI and scripts (Lab 13) |
 | `bypassPermissions` | Everything | Isolated containers/VMs only |
 
-`Shift+Tab` cycles modes · `claude --permission-mode plan` · `"defaultMode"` in settings
+`Shift+Tab` cycles `auto → manual → acceptEdits → plan`. `dontAsk` and `bypassPermissions` aren't in the cycle: set them with `claude --permission-mode <mode>` or `"defaultMode"` in settings.
 
 **auto** is now the built-in starting mode — use Manual to see your rules in action.
 
