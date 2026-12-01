@@ -9,9 +9,9 @@
 - Navigate VS Code: open a folder, use the sidebar, use the integrated terminal
 - Understand and perform the core Git workflow: clone, status, add, commit, push, pull, branch
 - Understand GitHub basics: repositories, forks, branches, pull requests, issues
-- Fork this workshop repository, clone your fork, and create your personal branch
+- Fork this workshop repository, clone your fork, and create your personal branch (or, if your workshop repo is on Azure DevOps, clone the shared repo and create your branch)
 
-> **Facilitator note**: This lab assumes zero prior command-line or Git experience. Keep the pace brisk — the goal is working familiarity, not mastery. Participants should leave with their fork cloned and their own branch created. Installing Claude Code, authenticating, and building the code are **not** part of this session: everyone does those in pre-workshop session 2, a walkthrough of the [Local Setup Guide](../LOCAL_SETUP.md) (or the [devcontainer guide](../../.devcontainer/README.md) for people who can use devcontainers).
+> **Facilitator note**: This lab assumes zero prior command-line or Git experience. Keep the pace brisk — the goal is working familiarity, not mastery. Participants should leave with their fork (or the shared Azure DevOps repo) cloned and their own branch created. Installing Claude Code, authenticating, and building the code are **not** part of this session: everyone does those in pre-workshop session 2, a walkthrough of the [Local Setup Guide](../LOCAL_SETUP.md) (or the [devcontainer guide](../../.devcontainer/README.md) for people who can use devcontainers).
 
 > 📖 **Tip**: Keep the [Workshop Terminology glossary](../terminology.md) open as a reference. It defines every tooling and development term used in this lab (and beyond) in plain language.
 
@@ -39,7 +39,7 @@ The main workshop assumes participants can open a terminal, navigate VS Code, an
 - ✅ Laptop where you can install software
 - ✅ [VS Code](https://code.visualstudio.com/) installed
 - ✅ [Git](https://git-scm.com/downloads) installed (Windows: choose the default options in the installer)
-- ✅ A [GitHub.com](https://github.com/) account, signed in
+- ✅ A [GitHub.com](https://github.com/) account, signed in (or, if your workshop repo is on Azure DevOps, access to that Azure DevOps project, signed in)
 
 You do **not** need a Claude account, Claude Code, .NET, or Java for this session. If anyone is missing the four items above, install them now — the facilitator should pause here until everyone is ready.
 
@@ -188,6 +188,10 @@ git checkout main                 # Switch back to the main line of work
 
 Briefly show a real PR and Issue in a browser if possible.
 
+**On Azure DevOps?** The same ideas live in different menus: the repository page is **Repos > Files**, pull requests are under **Repos > Pull requests**, and issues are called **work items** (in **Boards**).
+
+> **Workshop repo on Azure DevOps?** Skip 5.2–5.4 and follow [On Azure DevOps: Clone the Shared Repo](#on-azure-devops-clone-the-shared-repo) instead, then continue at 5.5.
+
 ### 5.2 Fork the Workshop Repository
 
 > **Forking is required.** Several labs (7, 8, 10, 13, and 15) push to and query a GitHub repo that you control. Your fork is that repo.
@@ -216,6 +220,22 @@ git remote add upstream https://github.com/centricconsulting/ai-coding-workshop-
 git remote -v        # Shows origin (your fork) and upstream (the original)
 ```
 
+### On Azure DevOps: Clone the Shared Repo
+
+Your facilitator has imported the workshop into your organization's Azure DevOps. Everyone shares that one repo and works on their own branch, so there's no fork and no `upstream`. You'll see each other's branches; only push to yours.
+
+1. In Azure DevOps, open the workshop repo (**Repos > Files**), click **Clone**, and copy the HTTPS URL.
+2. Clone it (paste your URL; it looks like the one below):
+
+```bash
+cd ~/Documents
+git clone https://dev.azure.com/YOUR-ORG/YOUR-PROJECT/_git/ai-coding-workshop-claude-code
+cd ai-coding-workshop-claude-code
+git remote -v        # Shows only origin (the shared repo)
+```
+
+If you're asked to sign in, follow the browser prompt. Then continue at 5.5.
+
 ### 5.5 Create Your Personal Branch
 
 ```bash
@@ -223,7 +243,7 @@ git checkout -b workshop/your-name
 git branch           # * should be next to workshop/your-name
 ```
 
-_Replace `your-name` with your first name or GitHub username._ **Never commit directly to `main`.**
+_Replace `your-name` with your first name or username. On a shared Azure DevOps repo, make it unique (for example, add your last initial)._ **Never commit directly to `main`.**
 
 ### 5.6 Open It in VS Code and Try a Commit
 
@@ -241,9 +261,9 @@ git commit -m "docs: add my notes file"
 git push -u origin workshop/your-name
 ```
 
-Then open your fork on github.com, switch to your branch from the branch menu, and confirm `my-notes.txt` is there.
+Then open your repo's web page (GitHub or Azure DevOps), switch to your branch from the branch menu, and confirm `my-notes.txt` is there.
 
-**Expected outcome**: Fork cloned, `origin` and `upstream` configured, personal branch created and pushed.
+**Expected outcome**: Fork cloned, `origin` and `upstream` configured, personal branch created and pushed. On Azure DevOps: shared repo cloned, personal branch created and pushed.
 
 ---
 
@@ -254,9 +274,9 @@ Then open your fork on github.com, switch to your branch from the branch menu, a
 - [ ] I can open a terminal and move between folders with `cd`
 - [ ] I can open a folder in VS Code and find the integrated terminal
 - [ ] I know what `commit`, `push`, `pull`, and `branch` mean
-- [ ] I have forked the workshop repo and cloned my fork
-- [ ] `git remote -v` shows both `origin` (my fork) and `upstream`
-- [ ] I'm on my own `workshop/your-name` branch and my push appeared on GitHub
+- [ ] I have forked the workshop repo and cloned my fork (Azure DevOps: cloned the shared repo)
+- [ ] `git remote -v` shows both `origin` (my fork) and `upstream` (Azure DevOps: just `origin`)
+- [ ] I'm on my own `workshop/your-name` branch and my push shows up on the website (GitHub or Azure DevOps)
 
 ### What's Next
 
@@ -272,11 +292,11 @@ Git isn't installed or isn't on your PATH. Install from [git-scm.com](https://gi
 
 ### Asked for a password on `git push` or `git clone`
 
-GitHub no longer accepts account passwords on the command line. Use the HTTPS URL and sign in through the browser window that opens (Git Credential Manager does this on Windows and in recent Git for Mac). If no browser window appears, ask the facilitator about a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) or the GitHub CLI (`gh auth login`).
+GitHub no longer accepts account passwords on the command line. Use the HTTPS URL and sign in through the browser window that opens (Git Credential Manager does this on Windows and in recent Git for Mac). If no browser window appears, ask the facilitator about a [personal access token](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens) or the GitHub CLI (`gh auth login`). On Azure DevOps, the same browser sign-in applies; the fallback is an Azure DevOps personal access token (**User settings > Personal access tokens**, **Code: Read & write**), pasted as the password.
 
 ### "Repository not found" when cloning
 
-Check the URL has **your** GitHub username and that the fork finished creating on github.com. Copy the URL from the green **Code** button on your fork.
+Check the URL has **your** GitHub username and that the fork finished creating on github.com. Copy the URL from the green **Code** button on your fork. On Azure DevOps, copy the URL from **Clone** in **Repos > Files**, and check with the facilitator that you've been added to the project.
 
 ### VS Code doesn't recognize the `code` command
 
@@ -302,4 +322,5 @@ Press `Ctrl+C` to cancel, run `pwd` to see where you are, and `ls` to see what's
 - Pair up confident and less-confident participants
 - It's fine to skip deep explanations of staging (`git add`) vs. committing — the goal is muscle memory, not theory
 - Expect the sign-in prompt on the first clone or push to be the most common blocker; have the personal access token fallback ready
+- For an Azure DevOps group, have the workshop repo imported and everyone's access confirmed before the session (see the Facilitator Guide's pre-workshop checklist)
 - If you're running short, skip Step 4.3 and teach branches once in Step 5.5

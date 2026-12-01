@@ -284,6 +284,8 @@ This workshop is the Claude Code counterpart to Centric's GitHub Copilot worksho
 
 > **Two pre-workshop sessions run the week before.** Session 1 is a primer for anyone new to the terminal, Git, or VS Code ([Lab 0](docs/labs/lab-00-non-technical-crash-course.md)); it ends with your fork cloned and branch created. Session 2 is for everyone: install Claude Code and verify your setup by walking through the [Local Setup Guide](docs/LOCAL_SETUP.md) (or the [devcontainer guide](.devcontainer/README.md) if you can use devcontainers), then confirm with the [Pre-Workshop Checklist](docs/PRE_WORKSHOP_CHECKLIST.md).
 
+> **Workshop repo on Azure DevOps?** Skip steps 1–3: clone the shared repo instead ([Local Setup: Workshop repo on Azure DevOps?](docs/LOCAL_SETUP.md#workshop-repo-on-azure-devops)), then continue at step 4.
+
 1. **Fork this repository** on GitHub (click **Fork** in the top-right corner).
 
    > Forking is required — not optional. Labs 8 (`/security-review` needs an `origin` remote), 10 (the optional GitHub MCP part), 13 (headless/CI), and 15 (the capstone) all work against your own remote. You'll push commits, trigger workflows, and query your fork's issues during the workshop.
