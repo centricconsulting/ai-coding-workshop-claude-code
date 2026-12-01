@@ -214,6 +214,10 @@ p { grid-column: 1 / -1; grid-row: 3; }
 
 # Hook Input: JSON on stdin
 
+<style scoped>
+section { font-size: 23px; }
+</style>
+
 ```json
 {
   "session_id": "abc123",
@@ -224,6 +228,8 @@ p { grid-column: 1 / -1; grid-row: 3; }
   "tool_input": { "file_path": "/…/Task.cs", "old_string": "…", "new_string": "…" }
 }
 ```
+
+Before each matching tool call, Claude Code sends your hook this message. Your script reads it and decides: allow or block.
 
 Read it with `jq`:
 
