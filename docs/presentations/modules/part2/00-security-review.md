@@ -57,7 +57,7 @@ Specifically looks for:
 
 Reads your actual diff: **commits on your branch vs. `origin`'s default branch**.
 
-- Needs an `origin` remote (your fork) — `git remote set-head origin --auto` if it errors
+- Needs an `origin` remote (your fork, or the shared Azure DevOps repo) — `git remote set-head origin --auto` if it errors
 - Commit first — uncommitted edits aren't in the branch diff
 
 ---
@@ -203,7 +203,7 @@ section { font-size: 22px; }
 | On demand | **`/security-review`** — single pass on branch changes |
 | On demand, project rules | **`/security-checklist`** — your skill |
 | On demand, deep scan | **`claude-security` plugin** — multi-agent repo/diff scan |
-| Every PR | **`anthropics/claude-code-security-review`** GitHub Action — comments findings on PRs |
+| Every PR | **`anthropics/claude-code-security-review`** GitHub Action — comments findings on PRs (GitHub only) |
 
 ```
 /plugin install security-guidance@claude-plugins-official
