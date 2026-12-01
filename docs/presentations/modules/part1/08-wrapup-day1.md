@@ -127,7 +127,7 @@ recovery, and git workflow.
 
 **Before Day 2:**
 - Commit and push Day 1's work — Lab 8 opens Day 2 by reviewing your branch commits against `origin`
-- Have a GitHub fork ready — Lab 10 Part C and Lab 13 D.2 use it (even if your main host is different)
+- GitHub users: have your fork ready — Lab 10 Part C and Lab 13 D.2 use it. On Azure DevOps there's nothing to prepare; those parts are facilitator demos
 - If you haven't already, skim the [Agent Governance Guide](../../../guides/agent-governance.md) — it'll make more sense after today, and Day 2 builds toward it
 
 See you tomorrow for Day 2.
