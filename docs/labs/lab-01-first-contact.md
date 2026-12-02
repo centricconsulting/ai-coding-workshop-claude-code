@@ -21,7 +21,7 @@
 
 - Claude Code installed (native installer recommended — see [docs/LOCAL_SETUP.md](../LOCAL_SETUP.md), or use a devcontainer)
 - A Claude subscription (Pro, Max, Team, Enterprise) **or** a Claude Console API key — your facilitator will tell you which
-- Repository **forked** on GitHub and cloned from your fork
+- Repository **forked** on GitHub and cloned from your fork (or, if your workshop repo is on Azure DevOps, the shared repo cloned; see [Local Setup](../LOCAL_SETUP.md#workshop-repo-on-azure-devops))
 - Personal branch created: `git checkout -b workshop/your-name`
 - 🔷 **.NET**: .NET 9 SDK (`dotnet --version`)
 - 🟩 **Spring Boot**: Java 21 JDK and Maven 3.9+ (`java -version`, `mvn --version`)

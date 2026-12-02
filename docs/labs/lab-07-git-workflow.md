@@ -207,7 +207,7 @@ Save that PR description to pr-body.md, then open a pull request against my fork
 
 > **Why `--repo`?** In a fork, `gh pr create` can default to the *parent* repository (the workshop's `upstream`), so the PR would land on the wrong repo. Naming your fork explicitly keeps it on your fork. Check the command before approving it.
 
-> **Not on GitHub?** Skip the `gh` commands. Push your branch to your host and open the pull request (or merge request) from its web UI, pasting the text from `pr-body.md`. On GitLab, install `glab` and `/code-review --comment` posts the findings to the merge request; on Azure DevOps, `az repos pr create` does the same job as `gh pr create`.
+> **Not on GitHub?** Skip the `gh` commands. Push your branch to your host and open the pull request (or merge request) from its web UI, pasting the text from `pr-body.md`. On GitLab, install `glab` and `/code-review --comment` posts the findings to the merge request; on Azure DevOps, `az repos pr create` does the same job as `gh pr create`. If everyone shares one Azure DevOps workshop repo, open your PR into `main` but **don't complete it**: that `main` is everyone's starting point.
 
 Then review the PR itself and post the findings as inline comments:
 

@@ -135,7 +135,7 @@ Lab 15's plugin is your starting point.
 
 **Claude Code docs**
 - [Overview](https://code.claude.com/docs/en/overview) · [Settings](https://code.claude.com/docs/en/settings) · [Hooks](https://code.claude.com/docs/en/hooks) · [Plugins](https://code.claude.com/docs/en/plugins) · [Plugin marketplaces](https://code.claude.com/docs/en/plugin-marketplaces)
-- CI: the `anthropics/claude-code-action@v1` GitHub Action (Lab 13)
+- CI: the `anthropics/claude-code-action@v1` GitHub Action (Lab 13). On Azure DevOps, run `claude -p` in a pipeline script step
 
 ---
 

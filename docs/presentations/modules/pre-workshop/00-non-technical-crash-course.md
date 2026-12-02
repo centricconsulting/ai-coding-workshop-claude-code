@@ -198,6 +198,21 @@ Working on your own branch means you can't break anyone else's work.
 
 ---
 
+# Azure DevOps in 4 Concepts
+
+Same Git underneath; only the website differs.
+
+| GitHub | Azure DevOps (`dev.azure.com/org/project`) |
+|--------|--------------------------------------------|
+| Repository page | **Repos > Files** (plus Commits, Branches) |
+| Fork | **Fork** button in Repos; many teams just branch instead |
+| Pull Request | **Repos > Pull requests**, often with required reviewers |
+| Issue | **Work item** (User Story, Bug, Task) in **Boards** |
+
+`git clone`, `git push`, and branches work the same on both.
+
+---
+
 # Why a Fork?
 
 Labs 7, 8, 10, 13, and 15 push to, and query, a GitHub repo **you control**.
@@ -206,6 +221,8 @@ Your fork is that repo.
 
 1. Open [github.com/centricconsulting/ai-coding-workshop-claude-code](https://github.com/centricconsulting/ai-coding-workshop-claude-code)
 2. Click **Fork**, and create it under your account
+
+**Workshop repo on Azure DevOps?** No fork: skip ahead two slides.
 
 ---
 
@@ -226,6 +243,23 @@ code .
 
 ---
 
+# On Azure DevOps: Clone & Branch
+
+Everyone shares one workshop repo; you each work on your own branch.
+
+```bash
+git clone https://dev.azure.com/YOUR-ORG/YOUR-PROJECT/_git/ai-coding-workshop-claude-code
+cd ai-coding-workshop-claude-code
+git remote -v                   # Only origin: no fork, no upstream
+
+git checkout -b workshop/your-name
+code .
+```
+
+Copy the URL from **Clone** in **Repos > Files**. You'll see others' branches; push only to yours.
+
+---
+
 # Practice the Full Loop
 
 ```bash
@@ -235,7 +269,7 @@ git commit -m "docs: add my notes file"
 git push -u origin workshop/your-name
 ```
 
-Then find `my-notes.txt` on your branch on github.com.
+Then find `my-notes.txt` on your branch in the repo's web page (GitHub or Azure DevOps).
 
 ---
 
@@ -252,9 +286,9 @@ Then find `my-notes.txt` on your branch on github.com.
 - [ ] I can open a terminal and use `cd`
 - [ ] I can open a folder in VS Code and find the integrated terminal
 - [ ] I know what commit, push, pull, and branch mean
-- [ ] I've forked the repo and cloned my fork
-- [ ] `git remote -v` shows `origin` (my fork) and `upstream`
-- [ ] I'm on `workshop/your-name` and my push appeared on GitHub
+- [ ] I've cloned my fork (Azure DevOps: the shared repo)
+- [ ] `git remote -v` shows `origin` and `upstream` (Azure DevOps: just `origin`)
+- [ ] I'm on `workshop/your-name` and my push shows up on the website (GitHub or Azure DevOps)
 
 ---
 
@@ -262,6 +296,6 @@ Then find `my-notes.txt` on your branch on github.com.
 
 **Session 2 (everyone):** install Claude Code, sign in, and verify your stack builds. We walk through the [Local Setup Guide](../../../LOCAL_SETUP.md), or the [devcontainer guide](../../../../.devcontainer/README.md) if you can use devcontainers.
 
-The fork, clone, and branch step is already done.
+The clone and branch step is already done.
 
 **Then:** [Lab 1: First Contact](../../../labs/lab-01-first-contact.md)

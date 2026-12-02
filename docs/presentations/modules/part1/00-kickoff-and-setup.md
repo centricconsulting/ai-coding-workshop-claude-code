@@ -196,8 +196,8 @@ section { font-size: 23px; }
 - **Git installed**: `git --version`
 - **Claude Code installed**: `curl -fsSL https://claude.ai/install.sh | bash` (Windows: `irm https://claude.ai/install.ps1 | iex`) — or use the devcontainer
 - **Authenticated**: Claude subscription (`/login`) **or** Console API key (`ANTHROPIC_API_KEY`); `/status` shows which
-- **Repository forked** on GitHub (or mirrored to your git host, keeping a GitHub fork for Labs 7, 10 and 13), then cloned from your fork
-- **Upstream remote added**: `git remote add upstream https://github.com/centricconsulting/…`
+- **Repository cloned**: your GitHub fork, or the shared workshop repo if it's on Azure DevOps (no fork needed)
+- **Upstream remote added** (GitHub forks only): `git remote add upstream https://github.com/centricconsulting/…`
 - **Personal branch**: `git checkout -b workshop/your-name`
 
 ---

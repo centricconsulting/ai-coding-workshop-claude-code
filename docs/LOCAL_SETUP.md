@@ -229,7 +229,7 @@ code --install-extension marp-team.marp-vscode
 
 ## Step 7: Fork and Clone
 
-> **Attended pre-workshop session 1 (the primer)?** You already did this step. Confirm with `git remote -v` (you should see `origin` and `upstream`) and `git branch` (you should be on `workshop/your-name`), then skip ahead.
+> **Attended pre-workshop session 1 (the primer)?** You already did this step. Confirm with `git remote -v` (you should see `origin` and `upstream`; on Azure DevOps, just `origin`) and `git branch` (you should be on `workshop/your-name`), then skip ahead.
 
 The workshop uses a **fork** (not just a clone) because several parts need a GitHub repo you control: Lab 7's optional PR steps, Lab 8 (`/security-review` needs an `origin` remote), Lab 10 Part C (optional GitHub MCP server) and Lab 13 D.2 (Claude GitHub Action, github.com repos only). If you use another git host, everything else works there; keep a GitHub fork as well for those parts.
 
@@ -255,6 +255,18 @@ git remote add upstream https://github.com/centricconsulting/ai-coding-workshop-
 ```bash
 git checkout -b workshop/your-name
 ```
+
+### Workshop repo on Azure DevOps?
+
+If your facilitator imported the workshop into your organization's Azure DevOps, skip the fork and upstream steps above. Everyone shares that repo and works on their own branch:
+
+```bash
+git clone https://dev.azure.com/YOUR-ORG/YOUR-PROJECT/_git/ai-coding-workshop-claude-code
+cd ai-coding-workshop-claude-code
+git checkout -b workshop/your-name   # make the name unique, e.g. add your last initial
+```
+
+Copy the real URL from **Clone** in **Repos > Files**. `git remote -v` shows only `origin`. Only push to your own branch, and never complete a pull request into the shared `main`. Lab 7's `gh` steps, Lab 10 Part C, and Lab 13 D.2 need GitHub, so you'll watch those as facilitator demos.
 
 ---
 
@@ -299,7 +311,7 @@ jq --version
 git rev-parse --abbrev-ref origin/HEAD   # origin/main (Lab 8)
 
 # Git
-git remote -v   # should show both origin (your fork) and upstream
+git remote -v   # should show both origin (your fork) and upstream (Azure DevOps: just origin)
 git branch      # should show workshop/your-name as current
 ```
 

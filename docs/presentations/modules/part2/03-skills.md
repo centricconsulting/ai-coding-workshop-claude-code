@@ -103,6 +103,12 @@ section { font-size: 27px; }
 
 # Inline vs. `context: fork`
 
+<style scoped>
+section { font-size: 24px; }
+</style>
+
+"Fork" here means *run as a separate helper*, not a Git fork.
+
 | | Inline (default) | `context: fork` |
 |---|---|---|
 | Runs in | Your conversation | A subagent (`Explore`, `Plan`, `general-purpose`, custom) |

@@ -38,6 +38,12 @@ This guide is for facilitators running the 2-day, 15-lab Claude Code workshop. I
   - **Devcontainer / Codespaces** (recommended for mixed groups): `.NET` and `Spring Boot` participant containers install Claude Code with the native installer and have `jq` and `gh`. Containers don't share your host login, so participants run `/login` inside the container, or forward `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`). See [.devcontainer/README.md](.devcontainer/README.md).
   - **Local**: participants follow [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md): the native installer (`curl -fsSL https://claude.ai/install.sh | bash`, or `irm https://claude.ai/install.ps1 | iex` on Windows), plus .NET 9 SDK or JDK 21 + Maven, `git`, and `jq`.
 - [ ] **Decide on Lab 10 MCP prerequisites.** Part B runs the filesystem server with `npx`, so it needs **Node.js 18+**. All three devcontainers include Node.js LTS; local-install participants need Node 18+ (or you demo Part B yourself). Part C (GitHub MCP) is **optional**: it needs a GitHub fine-grained personal access token (read-only Issues, Pull requests, Contents), so participants without a token, or whose team uses another git provider, watch your demo instead. Have your own token ready for the demo.
+- [ ] **If the client hosts code on Azure DevOps**, set up a shared workshop repo instead of GitHub forks:
+  - Import the repo: **Repos > Import repository**, source `https://github.com/centricconsulting/ai-coding-workshop-claude-code.git`.
+  - Give every participant access to the project and **Contribute** permission on the repo, so they can push their own branches.
+  - Add a branch policy on `main` (at least one required reviewer) so nobody merges into the shared `main` by accident. Lab 8's `/security-review` compares each branch with `main`.
+  - Share the clone URL (`https://dev.azure.com/<org>/<project>/_git/<repo>`). Participants follow [Workshop repo on Azure DevOps?](docs/LOCAL_SETUP.md#workshop-repo-on-azure-devops): clone, then `git checkout -b workshop/<name>`.
+  - Lab 7's `gh` steps, Lab 10 Part C, and Lab 13 D.2 need GitHub: run them as demos from your own GitHub fork.
 - [ ] **Send the [Pre-Workshop Checklist](docs/PRE_WORKSHOP_CHECKLIST.md).** Ask participants to complete it and reply with the output of `claude doctor` and `dotnet test` / `mvn test`.
 
 ### Pre-workshop sessions (the week before)
@@ -47,10 +53,10 @@ This guide is for facilitators running the 2-day, 15-lab Claude Code workshop. I
 
 ### 1 week before
 
-- [ ] Each participant **forks** `centricconsulting/ai-coding-workshop-claude-code` and clones *their fork*. They need an `origin` remote with a default branch for `/security-review` (Lab 8) and for PR prep in Lab 7.
+- [ ] Each participant **forks** `centricconsulting/ai-coding-workshop-claude-code` and clones *their fork* (Azure DevOps: clones the shared workshop repo). They need an `origin` remote with a default branch for `/security-review` (Lab 8) and for PR prep in Lab 7.
 - [ ] Each participant creates a personal branch: `git switch -c workshop/<name>`.
 - [ ] Run every lab yourself on the current Claude Code version. Claude Code updates frequently; check the [changelog](https://code.claude.com/docs/en/changelog) for renamed commands or changed defaults.
-- [ ] Confirm network access to `claude.ai`, `api.anthropic.com`, `platform.claude.com`, GitHub, NuGet, Maven Central, and npm (Lab 10). Corporate proxies are the most common blocker; see [network configuration](https://code.claude.com/docs/en/network-config).
+- [ ] Confirm network access to `claude.ai`, `api.anthropic.com`, `platform.claude.com`, GitHub (or `dev.azure.com` for Azure DevOps clients), NuGet, Maven Central, and npm (Lab 10). Corporate proxies are the most common blocker; see [network configuration](https://code.claude.com/docs/en/network-config).
 
 ### Day of
 

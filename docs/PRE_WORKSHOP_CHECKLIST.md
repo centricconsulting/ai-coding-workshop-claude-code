@@ -12,6 +12,8 @@ If you get stuck, contact your facilitator. Do not wait until the day of the ses
 
 ### 1. Fork the repository
 
+> **Workshop repo on Azure DevOps?** Skip items 1 and 2: clone the shared repo instead, as described in [Local Setup: Workshop repo on Azure DevOps?](LOCAL_SETUP.md#workshop-repo-on-azure-devops), then continue at item 3.
+
 - [ ] Go to [github.com/centricconsulting/ai-coding-workshop-claude-code](https://github.com/centricconsulting/ai-coding-workshop-claude-code)
 - [ ] Click **Fork** and create a copy under your GitHub account
 - [ ] Clone **your fork** (not the original):

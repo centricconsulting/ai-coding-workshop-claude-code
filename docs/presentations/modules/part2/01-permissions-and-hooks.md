@@ -58,7 +58,7 @@ section { font-size: 22px; }
 | `dontAsk` | Only pre-approved tools; rest denied | CI and scripts (Lab 13) |
 | `bypassPermissions` | Everything | Isolated containers/VMs only |
 
-`Shift+Tab` cycles modes · `claude --permission-mode plan` · `"defaultMode"` in settings
+`Shift+Tab` cycles `auto → manual → acceptEdits → plan`. `dontAsk` and `bypassPermissions` aren't in the cycle: set them with `claude --permission-mode <mode>` or `"defaultMode"` in settings.
 
 **auto** is now the built-in starting mode — use Manual to see your rules in action.
 
@@ -214,6 +214,10 @@ p { grid-column: 1 / -1; grid-row: 3; }
 
 # Hook Input: JSON on stdin
 
+<style scoped>
+section { font-size: 23px; }
+</style>
+
 ```json
 {
   "session_id": "abc123",
@@ -224,6 +228,8 @@ p { grid-column: 1 / -1; grid-row: 3; }
   "tool_input": { "file_path": "/…/Task.cs", "old_string": "…", "new_string": "…" }
 }
 ```
+
+Before each matching tool call, Claude Code sends your hook this message. Your script reads it and decides: allow or block.
 
 Read it with `jq`:
 

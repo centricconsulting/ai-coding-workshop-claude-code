@@ -234,7 +234,7 @@ Use gh to read the review comments on PR #12 and address each one.
 `/pr-comments` was **removed** — just ask Claude, as above.
 `/code-review 12 --comment` posts findings as inline PR comments.
 
-**Another host?** Use its CLI: GitLab `glab` (`/code-review --comment` posts to a merge request), Azure DevOps `az repos pr create`. Or paste `pr-body.md` into the web UI.
+**Another host?** Use its CLI: GitLab `glab` (`/code-review --comment` posts to a merge request), Azure DevOps `az repos pr create`. Or paste `pr-body.md` into the web UI. On a shared repo, open the PR but **don't complete it**.
 
 ---
 
@@ -259,9 +259,9 @@ origin   git@github.com:your-name/ai-coding-workshop-claude-code.git
 upstream git@github.com:centricconsulting/ai-coding-workshop-claude-code.git
 ```
 
-**Using another git host?** Everything else works with any host. Keep a GitHub fork as well for the three items above.
+**Workshop repo on Azure DevOps?** Everyone shares one repo and works on their own branch: no fork, no `upstream`. The three items above are facilitator demos.
 
-**If you haven't forked yet, do it before Lab 10.**
+**GitHub users: if you haven't forked yet, do it before Lab 10.**
 
 ---
 
@@ -288,7 +288,7 @@ git commit -m "..."
      ↓
 git push origin workshop/your-name
      ↓
-"Write a PR description" → gh pr create
+"Write a PR description" → open the PR
 ```
 
 **`/code-review` is step 1, not step last.**

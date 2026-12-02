@@ -148,6 +148,8 @@ jobs:
 
 No `prompt` → **interactive mode**: Claude answers `@claude` mentions in issues/PRs.
 
+**On Azure DevOps?** The Action is GitHub-only. In Azure Pipelines, run `claude -p` in a script step, as in the nightly report next.
+
 ---
 
 # CI Integration: Nightly Quality Report
