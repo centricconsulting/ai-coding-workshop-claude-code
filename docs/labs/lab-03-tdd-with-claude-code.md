@@ -413,7 +413,7 @@ First add failing tests to TaskTest.java:
 Run them and show the failures. Then add priority and dueDate (LocalDateTime) to Task with the minimal change. Keep the existing create overloads working.
 ```
 
-> 🟩 **Spring note**: changing `reconstitute` ripples into `TaskMapper` and `TaskEntity` in `taskmanager-infrastructure`. Ask Claude Code to update them and `TaskMapperTest` in the same step, then run `mvn -q test` from `src-springboot/`. The `dev` profile uses H2 with `create-drop`, so no migration is needed.
+> 🟩 **Spring note**: changing `reconstitute` ripples into `TaskMapper` and `TaskEntity` in `taskmanager-infrastructure`. Ask Claude Code to update them, `TaskMapperTest` (its `TaskEntity` fixtures need a priority) and the existing `reconstitute` call in `TaskTest` in the same step, then run `mvn -q test` from `src-springboot/`. The `dev` profile uses H2 with `create-drop`, so no migration is needed.
 
 ---
 
@@ -475,7 +475,7 @@ Expect `201` for the first and `400` (with the valid priorities listed) for the 
 Implement backlog Item 3 using TDD.
 
 1. Add failing tests first:
-   - TaskServiceTest: createTask with priority and dueDate saves a task with those values; an unknown priority throws IllegalArgumentException
+   - TaskServiceTest: createTask(title, description, priority, dueDate) saves a task with those values; the priority is a String that the service parses, so an unknown priority throws IllegalArgumentException and a missing one defaults to MEDIUM
    - TaskApiIntegrationTest (MockMvc): POST /api/tasks with priority "HIGH" and a future dueDate returns 201 and echoes both fields; priority "URGENT" returns 400 ProblemDetail; omitting priority defaults to MEDIUM
 2. Run the tests and show the failures.
 3. Then implement: add a TaskService.createTask overload taking priority and dueDate, add priority and dueDate to CreateTaskRequest and TaskResponse (keep a two-argument CreateTaskRequest(title, description) constructor so the existing tests still compile), and update TaskController's POST handler. GlobalExceptionHandler already maps IllegalArgumentException to 400.
@@ -513,11 +513,12 @@ The `docs/adr/` folder doesn't exist yet — Claude Code will create it. Read th
 ## Step 11: Review and Commit (2 min)
 
 ```bash
+git add -A
 git status
-git diff --stat
+git diff --staged --stat
 ```
 
-You should see the backlog file, domain changes, application/API changes, tests, and the ADR.
+Stage first, because new files (such as `Priority.java` and the ADR) don't appear in a plain `git diff`. You should see the backlog file, domain changes, application/API changes, tests, and the ADR.
 
 ```
 Run all tests, then summarize this work as a conventional commit message.
