@@ -152,7 +152,7 @@ Two more you'll use later — **don't run them now**:
 | `/init` | Analyzes the codebase and generates (or improves) a `CLAUDE.md` | Lab 2 |
 | `/code-review` | Reviews your current changes, a branch, or a PR (`/review` is an alias) | Labs 7–8 |
 
-> `/context` is worth a second look: notice that `CLAUDE.md` is already loaded before you've typed anything. That's the "project memory" you'll write in Lab 2.
+> `/context all` is worth a second look (`all` expands the breakdown in fullscreen mode): notice that `CLAUDE.md` is already loaded before you've typed anything. That's the "project memory" you'll write in Lab 2.
 
 ### C.2 Permission Modes (Shift+Tab)
 

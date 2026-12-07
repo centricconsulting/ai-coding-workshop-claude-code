@@ -273,7 +273,7 @@ Keep it under 15 lines.
 
 ### 5b.3 Try Again
 
-`/clear`, then send the same push-notification prompt. This time the tool calls should go: edit a test → run the tests (fails) → edit production code → run the tests (passes). Run `/context` to confirm `tdd.md` is in the Memory files list.
+`/clear`, then send the same push-notification prompt. This time the tool calls should go: edit a test → run the tests (fails) → edit production code → run the tests (passes). Run `/context all` to confirm `tdd.md` is in the Memory files list.
 
 ### 5b.4 Find the Limit
 
@@ -634,7 +634,7 @@ VS Code's Java extension (installed in the Spring dev container) compiles into t
 
 **Claude Code produces code that doesn't follow CLAUDE.md conventions**
 
-Use `/clear` or restart Claude Code — the root CLAUDE.md loads at startup, so edits made mid-session may not be picked up. Run `/context` to confirm which memory files are loaded.
+Use `/clear` or restart Claude Code — the root CLAUDE.md loads at startup, so edits made mid-session may not be picked up. Run `/context all` to confirm which memory files are loaded.
 
 ---
 
