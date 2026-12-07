@@ -394,7 +394,7 @@ First write failing tests in src-dotnet/tests/TaskManager.UnitTests/Domain/TaskT
 - Task.Create(title, description) defaults Priority to Medium and DueDate to null
 - Task.Create(title, description, Priority.High, futureUtcDate) sets both
 - A due date in the past throws ArgumentException
-- Title null/empty/whitespace throws ArgumentException (this closes the TODO in Create)
+- Title null/empty/whitespace throws an ArgumentException (use Assert.ThrowsAny<ArgumentException>, because null throws the subtype ArgumentNullException; this closes the TODO in Create)
 
 Run them and show the failures. Then add Priority and DueDate (DateTime?, UTC) to Task with the minimal change to make them pass, keeping existing callers compiling.
 ```
@@ -444,7 +444,7 @@ Leave the GetTaskAsync / UpdateTaskStatusAsync stubs alone.
 #### 🔷 .NET Prompt — API layer
 
 ```
-Implement POST /tasks in src-dotnet/src/TaskManager.Api/Extensions/EndpointExtensions.cs. Uncomment and adapt the CreateTaskRequest and TaskResponse records to include priority and dueDate. Return 201 Created with a Location header on success, and 400 ProblemDetails when the service throws ArgumentException. Keep the other commented-out endpoints as they are.
+Implement POST /tasks in src-dotnet/src/TaskManager.Api/Extensions/EndpointExtensions.cs. Uncomment and adapt the CreateTaskRequest record to include priority and dueDate. Return 201 Created with a Location header and an { id } body on success, and 400 ProblemDetails when the service throws ArgumentException. Keep the other commented-out endpoints, and the TaskResponse record they use, as they are.
 ```
 
 Verify it end-to-end:
@@ -466,6 +466,8 @@ curl -i -X POST http://localhost:5215/tasks \
 ```
 
 Expect `201` for the first and `400` (with the valid priorities listed) for the second.
+
+> **Why an `{ id }` body?** `AddTaskAsync` returns only the new `TaskId`, and `GetTaskAsync` stays a stub, so there is nothing to build a full `TaskResponse` from yet. That record belongs to the GET endpoint.
 
 > **Why no integration test here?** The .NET integration test stubs (`src-dotnet/tests/TaskManager.IntegrationTests/UnitTest1.cs`) for `POST /tasks` belong to Lab 5, where you'll write characterization tests before refactoring. For now, unit tests plus a `curl` check are enough.
 
@@ -613,6 +615,10 @@ That's expected — edits are blocked until you approve the plan. Approve it, or
 **.NET: `CS0104: 'Priority' is an ambiguous reference between 'FakeItEasy.Priority' and 'TaskManager.Domain.Tasks.Priority'`**
 
 Any test file with both `using FakeItEasy;` and `using TaskManager.Domain.Tasks;` sees two `Priority` types. Add an alias at the top of the file: `using Priority = TaskManager.Domain.Tasks.Priority;`.
+
+**.NET: a title test fails with `Expected: typeof(System.ArgumentException) Actual: typeof(System.ArgumentNullException)`**
+
+`Assert.Throws<T>` needs the exact exception type, and `ArgumentException.ThrowIfNullOrWhiteSpace` throws `ArgumentNullException` for null. Use `Assert.ThrowsAny<ArgumentException>` in that test.
 
 **.NET: `POST /tasks` returns 404**
 
