@@ -8,7 +8,7 @@ Unlike completion-based tools, Claude Code is an agent that reads your codebase,
 
 **Choose Your Technology Stack:** This workshop supports both **🔷 .NET** and **🟩 Spring Boot** implementations.
 
-**This workshop runs over two days:**
+**This workshop runs over two days =>   Shawn **
 
 ### Day 1: Fundamentals (6 hours)
 
@@ -51,7 +51,7 @@ Master advanced Claude Code capabilities: a dedicated security review gate, the 
   - Amazon Bedrock, Google Vertex AI, or Microsoft Foundry access (see the [authentication docs](https://code.claude.com/docs/en/authentication))
 - **Visual Studio Code** (optional but recommended): 1.94+, with the Claude Code extension (`anthropic.claude-code`)
 - **Git**: Basic familiarity with git commands, and a GitHub account to fork this repo
-- **Node.js 18+** (for `npx`, used in Lab 10) and **`jq`** (Labs 9, 13, and 15) — preinstalled in the devcontainers
+- **Node.js 24+** (for `npx`, used in Lab 10) and **`jq`** (Labs 9, 13, and 15) — preinstalled in the devcontainers
 - **Optional: a GitHub fine-grained personal access token** (read-only Issues, Pull requests, Contents) for Lab 10 Part C's GitHub MCP server; without one you watch a facilitator demo — see [Day 2 preparation](docs/LOCAL_SETUP.md#day-2-preparation)
 - **Windows:** Git for Windows (Git Bash), which Lab 9's hooks require
 
@@ -74,7 +74,7 @@ Master advanced Claude Code capabilities: a dedicated security review gate, the 
 # Claude Code
 claude --version
 claude doctor       # Install & settings diagnostics
-node --version      # 18+ (Lab 10)
+node --version      # 24+ (Lab 10)
 jq --version        # Labs 9 and 13
 
 # .NET Track
