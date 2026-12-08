@@ -61,7 +61,7 @@ Run `/output-style` with no argument to list styles and see the current one, or 
 /output-style default
 ```
 
-Your choice is saved as `"outputStyle"` in `.claude/settings.local.json` for this project, and takes effect from your **next message**. To make a style your default everywhere, set `outputStyle` in `~/.claude/settings.json`.
+Your choice is saved as `"outputStyle"` in `.claude/settings.local.json` for this project, and takes effect from your **next message**. To make a style your default across projects, set `outputStyle` in `~/.claude/settings.json` (a project's own settings take precedence over it).
 
 ### A.3 Built-In Styles
 
@@ -81,10 +81,10 @@ Try one now:
 ```
 
 ```
-Add a one-line summary doc comment to each public method in TaskService (src-dotnet/ or src-springboot/, whichever stack you use). Don't build or run tests.
+Add a one-line summary doc comment to each public method in TaskService (src-dotnet/ or src-springboot/, whichever stack you use) that has no doc comment. If every method already has one, say so and stop. Don't build or run tests.
 ```
 
-Note the `★ Insight` blocks. Some methods may already have doc comments, in which case Claude will say so and only touch the rest. Then switch back with `/output-style default` and discard the change (`/rewind` or `git checkout .`).
+Note the `★ Insight` blocks. The starter methods may already have doc comments (the .NET `TaskService` methods all do), in which case Claude may report there's nothing to add or only touch the few that lack one. Either way, the point of this step is the `★ Insight` blocks. Then switch back with `/output-style default` and discard the change (`/rewind` or `git checkout .`).
 
 > Pick a small, unambiguous edit like this one. A prompt about business rules (for example, "add a guard so a task can't be completed twice") often draws clarifying questions instead of an edit, because the Spring starter already enforces that rule and the .NET starter has no complete operation yet.
 
@@ -124,6 +124,8 @@ Before creating the style, run a prompt under default behavior so you have somet
 ```
 Review src-dotnet/src/TaskManager.Infrastructure/Legacy/LegacyTaskProcessor.cs and tell me what's wrong with it.
 ```
+
+> **Spring Boot track:** use `src-springboot/taskmanager-infrastructure/src/main/java/com/example/taskmanager/infrastructure/legacy/LegacyTaskProcessor.java` in this prompt and again in B.3.
 
 Note the tone: default Claude Code responses tend to be balanced, hedge with caveats, and explain reasoning at moderate length.
 
@@ -176,7 +178,7 @@ Review src-dotnet/src/TaskManager.Infrastructure/Legacy/LegacyTaskProcessor.cs a
 
 ### B.4 Compare Side by Side
 
-Put the two responses next to each other and note concretely what changed: length, hedging language, structure, whether it restates the question. This is the evidence that the style is a real, measurable behavior change — not just a cosmetic label.
+Put the two responses next to each other and note concretely what changed: hedging language, structure, whether it restates the question, and whether each issue ends with a fix. Don't rely on word count: a styled review can be about as long as the default one, but it will be fewer, tighter lines with no hedging. This is the evidence that the style is a real, measurable behavior change — not just a cosmetic label.
 
 ```
 /output-style default
