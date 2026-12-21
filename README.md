@@ -350,4 +350,4 @@ Found an issue or have suggestions? Create an issue with the lab number, section
 
 ## License
 
-Workshop content is proprietary to Centric Consulting. See LICENSE.md.
+This workshop is released under the MIT License. See [LICENSE.md](LICENSE.md).
