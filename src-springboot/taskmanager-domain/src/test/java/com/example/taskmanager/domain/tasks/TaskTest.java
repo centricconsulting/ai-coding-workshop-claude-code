@@ -73,6 +73,7 @@ class TaskTest {
             assertEquals(title, task.getTitle());
             assertEquals(description, task.getDescription());
             assertEquals(status, task.getStatus());
+            assertEquals(createdAt, task.getCreatedAt());
             assertNull(task.getCompletedAt());
         }
 
