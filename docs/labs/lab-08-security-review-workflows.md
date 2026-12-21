@@ -193,7 +193,7 @@ Report every rule match, even if the app has no authentication yet.
 /security-checklist
 ```
 
-Confirm it shows up in the `/` menu and in `/skills`. Its first finding should be the gap `/security-review` didn't report: the assign path checks that the task exists but never compares the caller's organization with the task's `OrganizationId`. (In validation, it flagged exactly that, with file and line.) Try `/security-checklist src-dotnet/src/TaskManager.Api` (🟩 `src-springboot/taskmanager-api`) to scope it with `$ARGUMENTS`.
+Confirm it shows up in the `/` menu and in `/skills`. Its findings should include the gap `/security-review` didn't report: the assign path checks that the task exists but never compares the caller's organization with the task's `OrganizationId`. (In validation, it flagged exactly that, with file and line.) It will probably flag other task operations too, because anything written before tasks had an organization doesn't check it. On 🟩 Spring Boot that is get, list, update, start, complete, cancel and delete. On 🔷 .NET it depends on which operations you have built; the rest are still stubs. Part D fixes every one that exists. Try `/security-checklist src-dotnet/src/TaskManager.Api` (🟩 `src-springboot/taskmanager-api`) to scope it with `$ARGUMENTS`.
 
 Commit `.claude/skills/security-checklist/` — skills in `.claude/skills/` are shared with everyone who clones the repo.
 
@@ -203,34 +203,53 @@ Commit `.claude/skills/security-checklist/` — skills in `.claude/skills/` are 
 
 ## Part D: Fix the Gap and Re-Check (8 min)
 
-### D.1 Fix the Underlying Issue
+### D.1 Fix the Underlying Issue, Everywhere
 
-Don't just patch the endpoint — put the authorization rule where it can't be bypassed:
+Don't just patch the assign endpoint. The rule is that **every** operation on a Task checks ownership, so apply it to all of them, and put it where it can't be bypassed:
 
 #### 🔷 .NET Prompt
 
 ```
-Fix the finding from /security-checklist: TaskService.AssignTaskAsync doesn't verify
-the requester is allowed to reassign the task. Confirm the caller's organization
-matches the task's OrganizationId before reassigning; reject with 403 Forbidden
-otherwise. Read the caller's organization through a small ICurrentUser-style
-abstraction (backed by the X-Organization-Id header for now) so it can later be
-swapped for authenticated claims. Put the rule in the domain/application layer, not
-only in the endpoint, and add tests for the allowed and forbidden cases. Follow the
-conventions in src-dotnet/CLAUDE.md.
+Fix the ownership findings from /security-checklist. Assign is not the only
+problem: every implemented TaskService operation that reads or changes a task must
+enforce that the caller's organization matches the task's OrganizationId. Don't
+implement stubbed methods or add new operations or endpoints.
+
+- Single-task operations: reject another organization's task with 403 Forbidden,
+  leaving it unchanged.
+- List operations: return only the caller's organization's tasks.
+- Read the caller's organization through a small ICurrentUser-style abstraction
+  (backed by the X-Organization-Id header for now) so it can later be swapped for
+  authenticated claims. Task creation must use it too, instead of reading the
+  header itself. A request without the header belongs to the default organization.
+
+Put the rule in the domain/application layer, not only in the endpoints, with one
+ownership check that all single-task operations go through. Write tests for the allowed and
+forbidden cases of each operation first. Follow the conventions in
+src-dotnet/CLAUDE.md.
 ```
 
 #### 🟩 Spring Boot Prompt
 
 ```
-Fix the finding from /security-checklist: TaskService.assignTask doesn't verify the
-requester is allowed to reassign the task. Confirm the caller's organization matches
-the task's organizationId before reassigning; reject with 403 Forbidden otherwise.
-There's no Spring Security yet (don't add it), so read the caller's organization
-through a small CurrentUser-style abstraction backed by the X-Organization-Id header,
-so it can later be swapped for authenticated principals. Put the rule in the
-domain/application layer, not only in the controller, and add tests for the allowed
-and forbidden cases. Follow the conventions in src-springboot/CLAUDE.md.
+Fix the ownership findings from /security-checklist. Assign is not the only
+problem: every TaskService operation that reads or changes a task must enforce
+that the caller's organization matches the task's organizationId.
+
+- Single-task operations (find, assign, start, complete, cancel, update title,
+  update description, delete): reject another organization's task with 403
+  Forbidden, leaving it unchanged.
+- List operations: return only the caller's organization's tasks.
+- There's no Spring Security yet (don't add it), so read the caller's organization
+  through a small CurrentUser-style abstraction backed by the X-Organization-Id
+  header, so it can later be swapped for authenticated principals. Task creation
+  must use it too, instead of reading the header itself. A request without the
+  header belongs to the default organization.
+
+Put the rule in the domain/application layer, not only in the controller, with one
+ownership check that all single-task operations go through. Write tests for the allowed and
+forbidden cases of each operation first. Follow the conventions in
+src-springboot/CLAUDE.md.
 ```
 
 ### D.2 Re-run Both Checks
@@ -241,7 +260,7 @@ Commit the fix, then:
 /security-checklist
 ```
 
-The original finding, the missing ownership check on the assign path, should be gone. The skill reports every rule match, so it may still list related items. In a validation run it noted that the organization comes from a client-supplied header, and that returning 403 for another organization's task but 404 for a missing one lets a caller tell which task IDs exist. Those are design trade-offs, not the original gap; decide which are worth fixing and which are known limits of today's lab. Then run the generic baseline once more:
+The missing ownership checks, on assign and on every other implemented task operation, should be gone. The skill reports every rule match, so it may still list related items. In a validation run it noted that the organization comes from a client-supplied header, and that returning 403 for another organization's task but 404 for a missing one lets a caller tell which task IDs exist. Those are design trade-offs, not missing checks; decide which are worth fixing and which are known limits of today's lab. Then run the generic baseline once more:
 
 ```
 /security-review
@@ -285,7 +304,7 @@ If `/plugin install` reports `Marketplace "claude-plugins-official" not found`, 
 - [ ] You can state the difference between `/code-review` and `/security-review` in one sentence
 - [ ] You introduced the cross-tenant assignment gap and can explain why `/security-review` did (or didn't) report it
 - [ ] `.claude/skills/security-checklist/SKILL.md` exists with `disable-model-invocation: true`, references real TaskManager fields, and found the gap via `/security-checklist`
-- [ ] You fixed the underlying authorization gap (not just a surface patch): `/security-checklist` no longer reports the missing ownership check, and `/security-review` reports no high-confidence findings
+- [ ] You fixed the underlying authorization gap (not just a surface patch): every implemented task operation enforces the caller's organization, `/security-checklist` no longer reports a missing ownership check, and `/security-review` reports no high-confidence findings
 - [ ] You can explain where security review fits relative to `/code-review` in the PR-prep flow, and name one team/CI option (plugin or GitHub Action)
 
 ---

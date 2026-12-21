@@ -23,12 +23,12 @@ public final class Task {
     private LocalDateTime completedAt;
     
     // Private constructor - use factory methods
-    private Task(TaskId id, String title, String description) {
+    private Task(TaskId id, String title, String description, LocalDateTime createdAt) {
         this.id = Objects.requireNonNull(id, "Task ID cannot be null");
         this.title = validateTitle(title);
         this.description = description; // Description is optional, can be null
         this.status = TaskStatus.PENDING;
-        this.createdAt = LocalDateTime.now();
+        this.createdAt = createdAt;
         this.completedAt = null;
     }
     
@@ -41,7 +41,7 @@ public final class Task {
      * @throws IllegalArgumentException if title is null or blank
      */
     public static Task create(String title, String description) {
-        return new Task(TaskId.newId(), title, description);
+        return new Task(TaskId.newId(), title, description, LocalDateTime.now());
     }
     
     /**
@@ -73,11 +73,8 @@ public final class Task {
             TaskStatus status,
             LocalDateTime createdAt,
             LocalDateTime completedAt) {
-        Task task = new Task(id, title, description);
+        Task task = new Task(id, title, description, createdAt);
         task.status = status;
-        // Note: createdAt from constructor, but we need to override it
-        // In a real implementation, we'd need to handle this better
-        // For now, accepting the limitation
         task.completedAt = completedAt;
         return task;
     }

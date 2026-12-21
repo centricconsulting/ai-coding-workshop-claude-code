@@ -173,7 +173,7 @@ Same checks, every time, for anyone on the team — encoded once, run automatica
 
 → Flags the gap: *assign checks the task exists, never that the caller owns it*.
 
-**Fix** (403 unless orgs match, behind an `ICurrentUser` abstraction), then
+**Fix every task operation** (403 unless orgs match, lists filtered), then
 re-run `/security-checklist` and `/security-review`: both clean.
 
 ---
