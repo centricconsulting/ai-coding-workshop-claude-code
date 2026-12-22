@@ -37,13 +37,13 @@ This guide is for facilitators running the 2-day, 15-lab Claude Code workshop. I
 - [ ] **Decide on environment: devcontainer or local.**
   - **Devcontainer / Codespaces** (recommended for mixed groups): `.NET` and `Spring Boot` participant containers install Claude Code with the native installer and have `jq` and `gh`. Containers don't share your host login, so participants run `/login` inside the container, or forward `ANTHROPIC_API_KEY` / `CLAUDE_CODE_OAUTH_TOKEN` (from `claude setup-token`). See [.devcontainer/README.md](.devcontainer/README.md).
   - **Local**: participants follow [docs/LOCAL_SETUP.md](docs/LOCAL_SETUP.md): the native installer (`curl -fsSL https://claude.ai/install.sh | bash`, or `irm https://claude.ai/install.ps1 | iex` on Windows), plus .NET 9 SDK or JDK 21 + Maven, `git`, and `jq`.
-- [ ] **Decide on Lab 10 MCP prerequisites.** Part B runs the filesystem server with `npx`, so it needs **Node.js 18+**. All three devcontainers include Node.js LTS; local-install participants need Node 18+ (or you demo Part B yourself). Part C (GitHub MCP) is **optional**: it needs a GitHub fine-grained personal access token (read-only Issues, Pull requests, Contents), so participants without a token, or whose team uses another git provider, watch your demo instead. Have your own token ready for the demo.
+- [ ] **Decide on Lab 10 MCP prerequisites.** Part B runs the filesystem server with `npx`, so it needs **Node.js 24+** (the package declares `engines.node >=24`). All three devcontainers include Node.js LTS; local-install participants need Node 24+ (or you demo Part B yourself). Part C (GitHub MCP) is **optional**: it needs a GitHub fine-grained personal access token (read-only Issues, Pull requests, Contents), so participants without a token, or whose team uses another git provider, watch your demo instead. Have your own token ready for the demo.
 - [ ] **If the client hosts code on Azure DevOps**, set up a shared workshop repo instead of GitHub forks:
   - Import the repo: **Repos > Import repository**, source `https://github.com/centricconsulting/ai-coding-workshop-claude-code.git`.
   - Give every participant access to the project and **Contribute** permission on the repo, so they can push their own branches.
   - Add a branch policy on `main` (at least one required reviewer) so nobody merges into the shared `main` by accident. Lab 8's `/security-review` compares each branch with `main`.
   - Share the clone URL (`https://dev.azure.com/<org>/<project>/_git/<repo>`). Participants follow [Workshop repo on Azure DevOps?](docs/LOCAL_SETUP.md#workshop-repo-on-azure-devops): clone, then `git checkout -b workshop/<name>`.
-  - Lab 7's `gh` steps, Lab 10 Part C, and Lab 13 D.2 need GitHub: run them as demos from your own GitHub fork.
+  - Lab 7 has a hands-on Azure DevOps track (push your branch, open the PR in the web UI, don't complete it), so only its `gh` and `/code-review --comment` parts need GitHub. Lab 10 Part C needs GitHub: run it as a demo from your own GitHub fork. Lab 13 D.2's GitHub Actions workflows are GitHub-only, but D.2 also has an Azure Pipelines example to review with the group.
 - [ ] **Send the [Pre-Workshop Checklist](docs/PRE_WORKSHOP_CHECKLIST.md).** Ask participants to complete it and reply with the output of `claude doctor` and `dotnet test` / `mvn test`.
 
 ### Pre-workshop sessions (the week before)
@@ -56,7 +56,7 @@ This guide is for facilitators running the 2-day, 15-lab Claude Code workshop. I
 - [ ] Each participant **forks** `centricconsulting/ai-coding-workshop-claude-code` and clones *their fork* (Azure DevOps: clones the shared workshop repo). They need an `origin` remote with a default branch for `/security-review` (Lab 8) and for PR prep in Lab 7.
 - [ ] Each participant creates a personal branch: `git switch -c workshop/<name>`.
 - [ ] Run every lab yourself on the current Claude Code version. Claude Code updates frequently; check the [changelog](https://code.claude.com/docs/en/changelog) for renamed commands or changed defaults.
-- [ ] Confirm network access to `claude.ai`, `api.anthropic.com`, `platform.claude.com`, GitHub (or `dev.azure.com` for Azure DevOps clients), NuGet, Maven Central, and npm (Lab 10). Corporate proxies are the most common blocker; see [network configuration](https://code.claude.com/docs/en/network-config).
+- [ ] Confirm network access to `claude.ai`, `api.anthropic.com`, `platform.claude.com`, GitHub (or `dev.azure.com` for Azure DevOps clients), NuGet, Maven Central, and npm (Lab 10), and `pypi.org` (the Lab 8 `security-guidance` plugin demo). Also check that git over SSH (port 22) isn't blocked: some venue networks block SSH and GitHub while allowing HTTPS to `dev.azure.com`. Corporate proxies are the most common blocker; see [network configuration](https://code.claude.com/docs/en/network-config).
 
 ### Day of
 
@@ -208,6 +208,7 @@ Lab 4 (plan mode) and Lab 5 touch this workflow; a full modernization module is 
 - Plan mode can't save the backlog file. Exit plan mode (Shift+Tab) before asking Claude to write it.
 - .NET `CS0104: 'Priority' is an ambiguous reference`: FakeItEasy also has a `Priority` type. Alias it: `using Priority = TaskManager.Domain.Tasks.Priority;`.
 - .NET `POST /tasks` returns 404: the route is still commented out in `EndpointExtensions.cs`, or the API wasn't restarted.
+- .NET null-title test: `Task.Create(null, ...)` throws `ArgumentNullException`, so `Assert.Throws<ArgumentException>` fails. The lab uses `ThrowsAny`.
 - Spring: mapping errors after adding `priority` need the JPA entity and mapper updated together.
 - Spring: Step 3 named the class `NotificationService` too, or annotated it `@Service` and broke every `@SpringBootTest`. The prompt now says `DefaultNotificationService`, plain class.
 - Spring: `Unresolved compilation problem` / odd `ClassNotFoundException` from `mvn`: VS Code's Java extension shares `target/`. Run `mvn clean test`.
@@ -229,6 +230,7 @@ Lab 4 (plan mode) and Lab 5 touch this workflow; a full modernization module is 
 - Auto mode doesn't appear in the Shift+Tab cycle: it depends on plan, model, and admin settings.
 - Plan mode still asks to run commands: read-only commands may still need approval in some setups. That's expected.
 - Vague plans: ask for file-by-file steps, risks, and a test strategy.
+- Pressing `Shift+Tab` at the plan approval prompt approves the plan. Choose "keep planning" or press `Esc` first.
 
 **Checkpoint:** a written plan for the legacy refactor (saved for Lab 5).
 
@@ -265,6 +267,7 @@ Lab 4 (plan mode) and Lab 5 touch this workflow; a full modernization module is 
 - `/rewind` shows no checkpoints: no file edits happened yet in this session.
 - A rewound file still breaks tests: a Bash command or build output changed something else.
 - "The tests still pass, so nothing broke": the over-broad edit usually changes behavior the characterization tests don't assert (in testing it removed `Thread.Sleep` and narrowed the `catch`). Point them at `git diff`. That gap is part of the lesson.
+- `/rewind` can overwrite IDE edits to a file Claude also touched after the checkpoint. Commit or stash first.
 
 **Checkpoint:** each participant restored a bad edit with `/rewind` and saw that a Bash-created file survived.
 
@@ -277,7 +280,7 @@ Lab 4 (plan mode) and Lab 5 touch this workflow; a full modernization module is 
 **Talking points**
 - **`/code-review`** reviews the current changes before commit (`/review` still works as an alias).
 - Ask for conventional commit messages that explain *why*. The repo's `.claude/settings.json` pre-approves `git add` and `git commit` but **asks before `git push`** and denies force-push and `reset --hard`.
-- Claude can draft the PR description from the branch diff. `gh pr create` works on GitHub if participants have the GitHub CLI. In a fork, name the target with `--repo <you>/<your-fork>`: `gh` can default to the parent (upstream) repo. On another git host, open the PR in its web UI from `pr-body.md` (or use `glab` / `az repos`).
+- Claude can draft the PR description from the branch diff. `gh pr create` works on GitHub if participants have the GitHub CLI. In a fork, name the target with `--repo <you>/<your-fork>`: `gh` can default to the parent (upstream) repo. On Azure DevOps, push the branch and open the PR in the web UI from `pr-body.md`, but don't complete it into the shared `main` (the devcontainers don't include `az`). `/code-review --comment` works on GitHub and GitLab only.
 
 **Common pitfalls**
 - Committing to `main`. Remind everyone to work on `workshop/<name>`.
@@ -320,6 +323,7 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 - "`/security-review` found nothing, so I'm stuck": that's expected; move on to Part C. If it says "nothing to review", the code isn't committed yet.
 - `/security-checklist` misses the gap: the skill body is missing the "report every match even without authentication" instruction.
 - Claude fixes the vulnerability before the participant reviews it. Ask for findings only first.
+- The `security-guidance` plugin "try it now" needs Python 3.7+ plus pip and network access (it creates a venv on first run). In the devcontainer images `python3 -m venv` fails because `python3-venv` isn't installed, so demo it yourself or skip it.
 
 **Checkpoint:** `/security-checklist` found the gap `/security-review` didn't report; the gap is fixed and both checks re-run clean.
 
@@ -339,6 +343,7 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 - Hooks not firing: invalid JSON in settings, wrong matcher (`Edit|Write`, case-sensitive), or the session didn't pick up the change. Check with `/hooks`.
 - `jq: command not found`: install `jq` locally. It's preinstalled in all devcontainers.
 - "My block didn't block": the hook exited 1 instead of 2.
+- The `dotnet format` hook also tidies trailing whitespace on untouched blank lines in `Task.cs`, so `git diff` shows a few small unrelated changes. That's expected.
 
 **Checkpoint:** a working `PreToolUse` guard that blocks a command, and a `PostToolUse` hook.
 
@@ -355,7 +360,8 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 - Part D: build a custom server only when no existing server fits.
 
 **Common pitfalls**
-- **No Node in .NET/Spring devcontainers**: Part B's `npx` command fails. See [Pre-Workshop Setup](#2-weeks-before).
+- **Node too old**: the filesystem server needs Node 24+, so Part B's `npx` command fails on older Node. The devcontainers install Node LTS (rebuild an old container if it's older). See [Pre-Workshop Setup](#2-weeks-before).
+- `.mcp.json` isn't git-ignored, so a later `git add -A` stages it. Have participants delete it (`claude mcp remove filesystem --scope project`) after the lab.
 - Project server never loads: `.mcp.json` servers need a one-time approval. If it was declined, run `claude mcp reset-project-choices` and restart.
 - GitHub 401/403: PAT scope or expiry. Fine-grained tokens must include the target repositories.
 - Absolute paths committed to `.mcp.json`: use `${VAR}` expansion instead.
@@ -390,14 +396,14 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 **Talking points**
 - Built-ins: **Explore**, **Plan**, **general-purpose**.
 - Shipped in `.claude/agents/`: `backlog-generator` → `architecture-reviewer` (read-only) → `test-strategist` (read-only). Each has a focused role, least-privilege tools, a model choice, an output contract, and a **Handoff** section.
-- Invoke by natural language, `@agent-<name>` (guaranteed), automatic delegation, or `claude --agent <name>`.
+- Invoke by natural language, `@agent-<name>` (tells Claude to run that subagent), automatic delegation, or `claude --agent <name>`.
 - Subagents have **their own context window**, so only the summary returns. That's the main reason to use them.
 - Walk through the [Agent Design Guide](docs/guides/agent-design-guide.md) for Part C.
 
 **Common pitfalls**
 - No automatic delegation: sharpen the `description` with "Use proactively when…".
 - A.4 runs the Lab 11 `clean-architecture-boundary-check` skill instead of `architecture-reviewer`: both descriptions claim the same trigger. Use it to discuss skill vs. subagent; `@agent-architecture-reviewer` forces the agent.
-- The B.1 chain takes several minutes (about 7 min and roughly $1.50 in validation). Start it, then discuss while it runs.
+- The B.1 chain takes several minutes (about 4–7 min and roughly $0.75–$1.50 in validation). Start it, then discuss while it runs.
 - The subagent can't do something: check its `tools` list. The architecture reviewer deliberately can't run git, so pass it file paths.
 - Chain loses information: make each agent's final message contain its full output.
 
@@ -420,6 +426,8 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 - Does nothing or "permission denied": headless runs can't answer prompts. Pre-approve tools with `--allowedTools`.
 - Cost or time overruns in CI: always set `--max-turns` and/or `--max-budget-usd`.
 - "My MCP server ran without asking": headless runs connect `.mcp.json` servers **without** the approval prompt. In validation, a still-pending Lab 10 `filesystem` server connected (14 tools) in a plain `claude -p`. Make this the Part E safety point, and suggest `claude mcp remove filesystem --scope project` after Lab 10.
+- In a fresh CI checkout (a directory you've never trusted interactively), `-p` ignores the project's `permissions.allow` rules and prints a warning on stderr. Pass permissions with `--allowedTools`.
+- Azure Pipelines doesn't export secret variables to script steps: map `ANTHROPIC_API_KEY` with `env:` (the lab's Azure Pipelines example does).
 
 **Checkpoint:** a scripted run producing JSON output, plus a sketched CI job.
 
@@ -437,6 +445,7 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 **Common pitfalls**
 - `/output-style code-reviewer` does nothing: check the file location and `name` frontmatter, then restart.
 - The style persists unexpectedly: `/output-style` saves the choice to `.claude/settings.local.json`. Switch back with `/output-style default`.
+- The A.3 doc-comment demo may do little on .NET: the `TaskService` methods already have summaries. The point is the `★ Insight` blocks.
 
 **Checkpoint:** a custom style that visibly changes responses.
 
@@ -460,6 +469,7 @@ Recap Day 1 in one slide: memory → TDD → requirements → code → plan → 
 **Common pitfalls**
 - Components placed inside `.claude-plugin/`: only `plugin.json` goes there.
 - Groups over-design and never build. Enforce the 15-minute build timebox.
+- Teammates enabling a team plugin: committing `enabledPlugins` doesn't download it. Each teammate runs `claude plugin install <name>@<marketplace> --scope project` once per clone.
 
 **Checkpoint:** a validated plugin that loads with `--plugin-dir`, and a short presentation.
 
@@ -504,10 +514,10 @@ Deck: [`part2/08-wrapup-day2.md`](docs/presentations/modules/part2/08-wrapup-day
 | `/security-review` fails with `ambiguous argument` | No `origin` remote or `origin/HEAD` unset: `git fetch origin && git remote set-head origin --auto`. It also only reviews **committed** branch changes. |
 | Hooks fail with `jq: command not found` | Install `jq` (`brew install jq`, `sudo apt-get install jq`, `winget install jqlang.jq`). It's preinstalled in the devcontainers. |
 | Hooks don't fire | Validate the settings JSON (`jq . .claude/settings.json`) and check `/hooks`. |
-| MCP server shows failed | Run `claude mcp list` and `/mcp`. For `npx` servers, check Node is installed (not included in the .NET/Spring devcontainers). |
+| MCP server shows failed | Run `claude mcp list` and `/mcp`. For `npx` servers, check `node --version` is 24 or newer. |
 | GitHub MCP 401/403 | Regenerate the PAT with the needed repositories and read permissions, or re-authenticate via `/mcp`. |
 | No permission prompts appear | The session is in **Auto** or **Accept edits** mode, or the command is pre-approved in `.claude/settings.json`. Shift+Tab to **Manual**. |
-| Subagent or skill doesn't appear | Check its location and frontmatter. If its `.claude/agents/` or `.claude/skills/` directory was just created, restart the session. |
+| Subagent or skill doesn't appear | Check its location and frontmatter. Agents and skills load live; if it still doesn't appear after a few seconds, run `/reload-skills` (skills) or restart the session. |
 | Claude ignores CLAUDE.md conventions | Check `/memory` to confirm the file is loaded. Keep the file short and specific. Move "must" rules to hooks or permissions. |
 | `.NET` build issues | `dotnet --version` should be 9.x. Run `dotnet restore src-dotnet`, then `dotnet build src-dotnet`. |
 | Spring Boot build issues | `java -version` should be 21. Run `mvn -v`, then `mvn clean test` from `src-springboot/`. |

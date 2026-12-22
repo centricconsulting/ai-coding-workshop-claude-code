@@ -87,7 +87,7 @@ project-root/
 Ask Claude Code to help you draft it:
 
 ```
-I'm designing a CLAUDE.md for [your scenario]. Help me write the root-level CLAUDE.md. It should cover: what the project is, the tech stack, how to build and test, key conventions, and what Claude Code should NOT do. Keep it under 100 lines — move stack-specific detail into .claude/rules/ files. Ask me questions to fill in any gaps.
+I'm designing a CLAUDE.md for [your scenario]. Help me write the root-level CLAUDE.md. It should cover: what the project is, the tech stack, how to build and test, key conventions, and what Claude Code should NOT do. Keep it well under 200 lines (the docs' target per CLAUDE.md file) — move stack-specific detail into .claude/rules/ files. Ask me questions to fill in any gaps.
 ```
 
 Claude Code will ask clarifying questions — answer them as if this were your real project. Iterate on the draft until it accurately reflects your team's standards.
@@ -144,7 +144,7 @@ For your scenario, identify 2–3 hooks that would save real time or enforce rea
 
 | Hook Event | Matcher | What the script does | Why |
 |---|---|---|---|
-| PostToolUse | `Edit\|Write` | If `.tool_input.file_path` ends in `.cs`, run `dotnet format --include <file>` | Auto-format on every edit |
+| PostToolUse | `Edit\|Write` | If `.tool_input.file_path` ends in `.cs`, run `dotnet format whitespace` on it (the exact command needs the solution file and a relative path; see Lab 9, C.5) | Auto-format on every edit |
 | PostToolUse | `Edit\|Write` | If the file is a test file, run `dotnet test --filter <class>` | Instant test feedback |
 | PreToolUse | `Bash` | If `.tool_input.command` contains `git push`, print a reason to stderr and `exit 2` | Block accidental push |
 | SessionStart | — | Print current branch and open ticket to stdout (added to context) | Orient every session |
@@ -158,13 +158,15 @@ For your scenario, identify 2–3 hooks that would save real time or enforce rea
 # Hook input is JSON on stdin
 COMMAND=$(jq -r '.tool_input.command // empty')
 
-if echo "$COMMAND" | grep -qE '(^|[;&|[:space:]])git[[:space:]]+push([[:space:]]|$)'; then
+if echo "$COMMAND" | grep -qE '(^|[;&|(]|[[:space:]])git([[:space:]]+(-[Cc][[:space:]]+[^[:space:]]+|--?[^[:space:]]+))*[[:space:]]+push([^[:alnum:]_-]|$)'; then
   echo "Blocked by team policy: Claude may not run 'git push'. Ask a human to push." >&2
   exit 2   # exit 2 = block the tool call; stderr is shown to Claude
 fi
 
 exit 0
 ```
+
+> The pattern also catches `git push;`, `git push&&…`, and `git -C dir push`, and it leaves `git stash push` and `git pushx` alone. It will still block harmless text such as `echo git push`. A hook that matches command text is a convenience guardrail, not a sandbox, so keep the `deny` and `ask` rules in `settings.json` as well.
 
 Wire it up in `.claude/settings.json`:
 
@@ -206,7 +208,7 @@ For your scenario, list the external systems Claude Code would benefit from acce
 - **Ticket system**: Jira, ADO, Linear — so Claude Code can query real requirements
 - **Documentation**: Confluence, Notion — so Claude Code can read architecture decisions
 - **Observability**: Datadog, Grafana, Sentry — so Claude Code can check error rates (read-only)
-- **Source control / CI**: GitHub's official MCP server — issues, PRs, Actions status
+- **Source control / CI**: GitHub's official MCP server (issues, PRs, Actions status), or Microsoft's `azure-devops-mcp` server for Azure DevOps work items, repos, and pipelines (per its README: `claude mcp add --transport stdio azure-devops -- npx -y @azure-devops/mcp <your-organization>`)
 
 ### D.2 Choose Your MCP Strategy
 
@@ -272,7 +274,7 @@ Before writing the definition, write down (in the spirit of TDD):
 - **3 things it must catch or produce** (e.g. "flags a domain entity that references EF Core")
 - **2 things it must *not* do** (e.g. "never edits files", "doesn't comment on formatting")
 - **The output format** you expect (sections, severity levels, max length)
-- **One test input** in this repo (e.g. `src-dotnet/src/TaskManager.Infrastructure/Legacy/LegacyTaskProcessor.cs`)
+- **One test input** in this repo (e.g. `src-dotnet/src/TaskManager.Infrastructure/Legacy/LegacyTaskProcessor.cs`, or on the Spring Boot track `src-springboot/taskmanager-infrastructure/src/main/java/com/example/taskmanager/infrastructure/legacy/LegacyTaskProcessor.java`)
 
 ### E.3 Create the Definition
 
@@ -325,7 +327,7 @@ Create .claude/skills/<your-skill-name>/SKILL.md for [procedure]. Use .claude/sk
 
 ### E.4 Test It
 
-Run it against your test input:
+Run it against your test input (use the Spring Boot path from E.2 if that's your stack):
 
 ```
 Use the <your-agent-name> subagent to review src-dotnet/src/TaskManager.Infrastructure/Legacy/LegacyTaskProcessor.cs.
@@ -424,6 +426,8 @@ claude plugin validate ./team-plugin
 claude --plugin-dir ./team-plugin
 ```
 
+> Validation may print a note about README and LICENSE being taken from the repository root when the plugin sits inside a git repo. It doesn't change the result (`✔ Validation passed`).
+
 Inside that session, plugin components are **namespaced** by the plugin name:
 - Skills run as `/taskmanager-team:<your-skill-name>`
 - Subagents appear as `taskmanager-team:<your-agent-name>`
@@ -479,7 +483,10 @@ In real life you'd push `team-marketplace/` to a git repo; teammates run `claude
 }
 ```
 
-Teammates who trust the folder are prompted to install it. Organizations can go further with **managed settings** (force-install plugins, restrict which marketplaces are allowed) — see the [Agent Governance Guide](../guides/agent-governance.md).
+Committing this turns the plugin on for your teammates but doesn't download it. After a teammate trusts the folder, Claude Code adds the declared marketplace, and each teammate runs `claude plugin install taskmanager-team@taskmanager-team-marketplace --scope project` once per clone.
+
+**Hosted on Azure DevOps?** Marketplaces can live on any git host. Use the full clone URL: `claude plugin marketplace add https://dev.azure.com/YOUR-ORG/YOUR-PROJECT/_git/taskmanager-team-marketplace`, and in `.claude/settings.json` use `"source": { "source": "git", "url": "https://dev.azure.com/YOUR-ORG/YOUR-PROJECT/_git/taskmanager-team-marketplace" }`. Claude Code clones with the git credentials already on your machine and never prompts, so sign in to git first. (The docs don't mention Azure DevOps by name; check this against your own repo.)
+ Organizations can go further with **managed settings** (force-install plugins, restrict which marketplaces are allowed) — see the [Agent Governance Guide](../guides/agent-governance.md).
 
 > **Clean up:** `claude plugin uninstall taskmanager-team@taskmanager-team-marketplace` and `claude plugin marketplace remove taskmanager-team-marketplace` when you're done experimenting. If you copied your hook into both `.claude/settings.json` and the plugin, it runs twice — keep one.
 

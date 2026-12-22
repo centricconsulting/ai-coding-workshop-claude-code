@@ -140,7 +140,7 @@ Pick the stack you'll use during the workshop (.NET or Spring Boot). You don't n
 
 Skip this item if you're using a Dev Container — both are preinstalled.
 
-- [ ] Node.js 18+ with `npx` (Lab 10): `node --version`
+- [ ] Node.js 24+ with `npx` (Lab 10): `node --version`
 - [ ] `jq` (Labs 9 and 13): `jq --version` (macOS: `brew install jq`; Windows: `winget install jqlang.jq`; Debian/Ubuntu: `sudo apt install jq`)
 
 ---
