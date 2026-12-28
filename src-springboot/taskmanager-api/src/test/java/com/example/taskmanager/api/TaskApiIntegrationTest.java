@@ -311,4 +311,53 @@ class TaskApiIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Description Update Task"))
                 .andExpect(jsonPath("$.description").value("Updated Description"));
     }
+
+    @Test
+    @DisplayName("Should filter tasks by status query parameter")
+    void shouldFilterTasksByStatus() throws Exception {
+        // Create two tasks; leave one PENDING, start the other to IN_PROGRESS
+        MvcResult pendingResult = mockMvc.perform(post("/api/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new CreateTaskRequest("Pending Task", null))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        UUID pendingId = objectMapper.readValue(
+                pendingResult.getResponse().getContentAsString(), TaskResponse.class).id();
+
+        MvcResult startedResult = mockMvc.perform(post("/api/tasks")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(objectMapper.writeValueAsString(new CreateTaskRequest("Started Task", null))))
+                .andExpect(status().isCreated())
+                .andReturn();
+        UUID startedId = objectMapper.readValue(
+                startedResult.getResponse().getContentAsString(), TaskResponse.class).id();
+
+        mockMvc.perform(put("/api/tasks/{id}/start", startedId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("IN_PROGRESS"));
+
+        // Without filter: both tasks returned
+        mockMvc.perform(get("/api/tasks"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(2)));
+
+        // Filter IN_PROGRESS: only the started task
+        mockMvc.perform(get("/api/tasks").param("status", "IN_PROGRESS"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(startedId.toString()))
+                .andExpect(jsonPath("$[0].status").value("IN_PROGRESS"));
+
+        // Filter PENDING: only the untouched task
+        mockMvc.perform(get("/api/tasks").param("status", "PENDING"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].id").value(pendingId.toString()))
+                .andExpect(jsonPath("$[0].status").value("PENDING"));
+
+        // Filter COMPLETED: none match
+        mockMvc.perform(get("/api/tasks").param("status", "COMPLETED"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$", hasSize(0)));
+    }
 }
