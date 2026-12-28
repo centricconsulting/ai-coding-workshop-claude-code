@@ -8,6 +8,8 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.servlet.NoHandlerFoundException;
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.net.URI;
 import java.util.HashMap;
@@ -24,6 +26,7 @@ import java.util.Map;
  * - IllegalStateException → 400 Bad Request (business rule violations)
  * - IllegalArgumentException → 400 Bad Request (invalid input)
  * - MethodArgumentNotValidException → 400 Bad Request (validation errors)
+ * - NoResourceFoundException / NoHandlerFoundException → 404 Not Found
  * - Generic exceptions → 500 Internal Server Error
  */
 @RestControllerAdvice
@@ -136,6 +139,27 @@ public class GlobalExceptionHandler {
         return problemDetail;
     }
     
+    /**
+     * Handle missing static resources and unmapped paths.
+     * Returns 404 Not Found with ProblemDetail in the same RFC 7807 format.
+     *
+     * @param ex the NoResourceFoundException
+     * @return ProblemDetail with 404 status
+     */
+    @ExceptionHandler({NoResourceFoundException.class, NoHandlerFoundException.class})
+    public ProblemDetail handleNotFound(Exception ex) {
+        logger.debug("Resource not found: {}", ex.getMessage());
+
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(
+                HttpStatus.NOT_FOUND,
+                "The requested resource was not found."
+        );
+        problemDetail.setTitle("Not Found");
+        problemDetail.setType(URI.create("https://api.taskmanager.example.com/problems/not-found"));
+
+        return problemDetail;
+    }
+
     /**
      * Handle all other uncaught exceptions.
      * Returns 500 Internal Server Error with ProblemDetail.

@@ -311,4 +311,16 @@ class TaskApiIntegrationTest {
                 .andExpect(jsonPath("$.title").value("Description Update Task"))
                 .andExpect(jsonPath("$.description").value("Updated Description"));
     }
+
+    @Test
+    @DisplayName("Should return 404 problem response for unknown paths")
+    void shouldReturn404ForUnknownPath() throws Exception {
+        mockMvc.perform(get("/nope"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.title").value("Not Found"))
+                .andExpect(jsonPath("$.instance").value("/nope"))
+                .andExpect(jsonPath("$.type")
+                        .value("https://api.taskmanager.example.com/problems/not-found"));
+    }
 }
