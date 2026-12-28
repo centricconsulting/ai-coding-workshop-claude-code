@@ -6,6 +6,7 @@ import com.example.taskmanager.api.dto.UpdateTaskRequest;
 import com.example.taskmanager.application.services.TaskService;
 import com.example.taskmanager.domain.tasks.Task;
 import com.example.taskmanager.domain.tasks.TaskId;
+import com.example.taskmanager.domain.tasks.TaskStatus;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -38,7 +39,7 @@ import java.util.UUID;
  * Endpoints:
  * - POST   /api/tasks              - Create new task
  * - GET    /api/tasks/{id}         - Get task by ID
- * - GET    /api/tasks              - List all tasks
+ * - GET    /api/tasks              - List all tasks (optionally filtered by ?status=)
  * - PATCH  /api/tasks/{id}         - Update task (partial)
  * - PUT    /api/tasks/{id}/start   - Start task
  * - PUT    /api/tasks/{id}/complete - Complete task
@@ -132,22 +133,26 @@ public class TaskController {
      */
     @GetMapping
     @Operation(
-        summary = "List all tasks",
-        description = "Retrieves all tasks in the system"
+        summary = "List tasks",
+        description = "Retrieves all tasks in the system, optionally filtered by status"
     )
     @ApiResponse(
         responseCode = "200",
         description = "List of tasks (may be empty)",
         content = @Content(schema = @Schema(implementation = TaskResponse.class))
     )
-    public ResponseEntity<List<TaskResponse>> listTasks() {
-        logger.debug("Listing all tasks");
-        
-        List<Task> tasks = taskService.findAllTasks();
+    public ResponseEntity<List<TaskResponse>> listTasks(
+            @Parameter(description = "Optional status filter (PENDING, IN_PROGRESS, COMPLETED, CANCELLED)")
+            @RequestParam(required = false) TaskStatus status) {
+        logger.debug("Listing tasks (status={})", status);
+
+        List<Task> tasks = (status == null)
+                ? taskService.findAllTasks()
+                : taskService.findTasksByStatus(status);
         List<TaskResponse> responses = tasks.stream()
                 .map(TaskResponse::from)
                 .toList();
-        
+
         logger.debug("Found {} tasks", responses.size());
         return ResponseEntity.ok(responses);
     }
